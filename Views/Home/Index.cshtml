@@ -1,0 +1,94 @@
+﻿@model List<Tarea_4.Models.Mascota>
+
+<div class="card shadow border-0">
+    <!-- Encabezado principal -->
+    <div class="card-header bg-primary text-white fs-4 fw-bold">
+        Lista de Mascotas
+    </div>
+
+    <!-- Resumen -->
+    <div class="card-body bg-light p-3">
+        <h6 class="fw-bold text-success">
+            Total de Mascotas: <span class="badge bg-success">@Model.Count</span>
+        </h6>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-responsive">
+        <table id="tabla-mascotas" class="table table-hover align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Raza</th>
+                    <th>Peso (kg)</th>
+                    <th>Tamaño</th>
+                    <th>Edad (años)</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    <div id="paginacion" class="p-3 d-flex justify-content-center"></div>
+</div>
+
+@section Scripts {
+<script>
+    const datos = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model));
+    const filasPorPagina = 10;
+    let paginaActual = 1;
+
+    function mostrarTabla(pagina) {
+        const inicio = (pagina - 1) * filasPorPagina;
+        const fin = inicio + filasPorPagina;
+        const datosPagina = datos.slice(inicio, fin);
+
+        const cuerpo = document.querySelector("#tabla-mascotas tbody");
+        cuerpo.innerHTML = "";
+        datosPagina.forEach(m => {
+            cuerpo.innerHTML += `
+                <tr>
+                    <td><span class="fw-bold text-primary">${m.Nombre}</span></td>
+                    <td><span class="badge bg-secondary">${m.Raza}</span></td>
+                    <td>${m.Peso}</td>
+                    <td><span class="badge bg-info text-dark">${m.Tamano}</span></td>
+                    <td>${m.Edad}</td>
+                </tr>
+            `;
+        });
+
+        actualizarPaginacion();
+    }
+
+    function actualizarPaginacion() {
+        const totalPaginas = Math.ceil(datos.length / filasPorPagina);
+        const contenedor = document.getElementById("paginacion");
+        contenedor.innerHTML = "";
+
+        const btnPrev = document.createElement("button");
+        btnPrev.className = "btn btn-outline-primary mx-1";
+        btnPrev.textContent = "Anterior";
+        btnPrev.disabled = paginaActual === 1;
+        btnPrev.onclick = () => { paginaActual--; mostrarTabla(paginaActual); };
+        contenedor.appendChild(btnPrev);
+
+        for (let i = 1; i <= totalPaginas; i++) {
+            const btn = document.createElement("button");
+            btn.className = `btn mx-1 ${i === paginaActual ? 'btn-primary' : 'btn-outline-primary'}`;
+            btn.textContent = i;
+            btn.onclick = () => { paginaActual = i; mostrarTabla(paginaActual); };
+            contenedor.appendChild(btn);
+        }
+
+        const btnNext = document.createElement("button");
+        btnNext.className = "btn btn-outline-primary mx-1";
+        btnNext.textContent = "Siguiente";
+        btnNext.disabled = paginaActual === totalPaginas;
+        btnNext.onclick = () => { paginaActual++; mostrarTabla(paginaActual); };
+        contenedor.appendChild(btnNext);
+    }
+
+    mostrarTabla(paginaActual);
+</script>
+}
